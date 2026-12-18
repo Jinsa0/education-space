@@ -94,10 +94,15 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 async function start() {
-  await ensureAdminUser();
-  app.listen(port, () => {
+  const server = app.listen(port, '0.0.0.0', () => {
     console.log(`Education Space server listening on port ${port}`);
   });
+
+  // Render recommends higher timeouts for Node.js/Express to prevent 502 Bad Gateway
+  server.keepAliveTimeout = 120000;
+  server.headersTimeout = 120000;
+
+  void ensureAdminUser();
 }
 
 if (require.main === module) {
